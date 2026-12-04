@@ -5,7 +5,6 @@ import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.tripkick.common.network.RagdollSyncPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3 as MinecraftVec3;
 
 import java.util.HashMap;
 import java.util.Map;
