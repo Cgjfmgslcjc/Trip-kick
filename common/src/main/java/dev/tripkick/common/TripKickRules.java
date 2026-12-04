@@ -10,6 +10,9 @@ public final class TripKickRules {
      */
     public static boolean canTrip(PlayerMotion kicker, PlayerMotion target, TripKickConfig config) {
         Vec3 offset = target.position().subtract(kicker.position());
+        if (Math.abs(offset.y()) > 1.0) {
+            return false;
+        }
         Vec3 forward = kicker.horizontalLook();
         Vec3 horizontal = new Vec3(offset.x(), 0, offset.z());
         double forwardDistance = horizontal.dot(forward);
@@ -33,6 +36,9 @@ public final class TripKickRules {
      */
     public static boolean canRearKick(PlayerMotion kicker, PlayerMotion target, TripKickConfig config) {
         Vec3 offset = target.position().subtract(kicker.position());
+        if (Math.abs(offset.y()) > 1.0) {
+            return false;
+        }
         Vec3 horizontal = new Vec3(offset.x(), 0, offset.z());
         double distanceSquared = horizontal.horizontalLengthSquared();
         if (distanceSquared < 1.0e-9
