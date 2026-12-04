@@ -59,7 +59,7 @@ public final class TripKickClient {
                             if (minecraft.player != null
                                     && minecraft.player.getId() == payload.entityId()) {
                                 if (payload.active()) {
-                                    RagdollCameraController.start(minecraft.player);
+                                    RagdollCameraController.start(minecraft.player, payload.bodyYaw());
                                 } else {
                                     RagdollCameraController.stop(minecraft.player);
                                 }
