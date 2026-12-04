@@ -5,6 +5,8 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.tripkick.common.network.LegInputPayload;
 import dev.tripkick.common.network.RagdollSyncPayload;
+import dev.tripkick.common.network.CloseInventoryPayload;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.Identifier;
@@ -27,6 +29,17 @@ public final class TripKickClient {
 
     public static void initialize() {
         KeyMappingRegistry.register(EXTEND_LEG);
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.S2C,
+                CloseInventoryPayload.TYPE,
+                CloseInventoryPayload.CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (net.minecraft.client.Minecraft.getInstance().screen instanceof InventoryScreen) {
+                        net.minecraft.client.Minecraft.getInstance().setScreen(null);
+                    }
+                })
+        );
 
         NetworkManager.registerReceiver(
                 NetworkManager.Side.S2C,
