@@ -15,6 +15,7 @@ sourceSets {
     main {
         java {
             srcDir "../common/src/main/java"
+            include "dev/tripkick/paper/**/*.java"
             include "dev/tripkick/common/Vec3.java"
             include "dev/tripkick/common/PlayerMotion.java"
             include "dev/tripkick/common/TripKickConfig.java"
