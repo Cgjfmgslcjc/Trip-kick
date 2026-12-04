@@ -1,7 +1,6 @@
 package dev.tripkick.mixin;
 
 import dev.tripkick.common.ClientRagdollStates;
-import dev.tripkick.common.RagdollCameraController;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
