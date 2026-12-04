@@ -1,0 +1,111 @@
+package dev.tripkick.common;
+
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
+import dev.architectury.networking.NetworkManager;
+import dev.tripkick.common.network.RagdollSyncPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3 as MinecraftVec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Server-authoritative hit detection and ragdoll lifecycle. */
+public final class TripKickServer {
+    private static final TripKickConfig CONFIG = TripKickConfig.DEFAULT;
+    private static final TripKickEngine ENGINE = new TripKickEngine(CONFIG);
+    private static final Map<UUID, RagdollState> RAGDOLLS = new HashMap<>();
+    private static boolean initialized;
+
+    private TripKickServer() {}
+
+    public static synchronized void initialize() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+
+        NetworkManager.registerS2CPayloadType(RagdollSyncPayload.TYPE, RagdollSyncPayload.CODEC);
+
+        TickEvent.PLAYER_PRE.register(player -> {
+            if (!(player instanceof ServerPlayer serverPlayer)) {
+                return;
+            }
+
+            tickRagdoll(serverPlayer);
+
+            if (!LegInputState.isExtended(serverPlayer.getUUID())) {
+                return;
+            }
+
+            for (ServerPlayer target : serverPlayer.serverLevel().players()) {
+                if (target == serverPlayer || target.isSpectator()) {
+                    continue;
+                }
+
+                var hit = ENGINE.tryHit(
+                        serverPlayer.getUUID(),
+                        target.getUUID(),
+                        motion(serverPlayer),
+                        motion(target),
+                        true,
+                        System.nanoTime()
+                );
+
+                if (hit.isEmpty()) {
+                    continue;
+                }
+
+                var result = hit.get();
+                RagdollState state = RAGDOLLS.computeIfAbsent(target.getUUID(), ignored -> new RagdollState());
+                state.activate();
+
+                Vec3 impulse = result.impulse();
+                if (impulse.lengthSquared() > 0) {
+                    target.setDeltaMovement(target.getDeltaMovement().add(
+                            impulse.x(), impulse.y(), impulse.z()));
+                    target.hurtMarked = true;
+                }
+
+                broadcast(target, true, impulse);
+                break;
+            }
+        });
+
+        PlayerEvent.PLAYER_QUIT.register(player -> {
+            LegInputState.forget(player.getUUID());
+            RAGDOLLS.remove(player.getUUID());
+            ENGINE.forgetPlayer(player.getUUID());
+        });
+    }
+
+    private static void tickRagdoll(ServerPlayer player) {
+        RagdollState state = RAGDOLLS.get(player.getUUID());
+        if (state == null || !state.isActive()) {
+            return;
+        }
+
+        state.setElytraFlying(player.isFallFlying());
+        boolean collision = player.horizontalCollision || player.verticalCollision;
+        if (state.tick(collision, System.nanoTime(), CONFIG.recoveryNanos())) {
+            broadcast(player, false, Vec3.ZERO);
+            RAGDOLLS.remove(player.getUUID());
+        }
+    }
+
+    private static PlayerMotion motion(ServerPlayer player) {
+        var position = player.position();
+        var look = player.getLookAngle();
+        return new PlayerMotion(
+                new Vec3(position.x, position.y, position.z),
+                new Vec3(look.x, look.y, look.z)
+        );
+    }
+
+    private static void broadcast(ServerPlayer target, boolean active, Vec3 impulse) {
+        var payload = new RagdollSyncPayload(
+                target.getId(), active, impulse.x(), impulse.y(), impulse.z());
+        NetworkManager.sendToPlayers(target.serverLevel().players(), payload);
+    }
+}
