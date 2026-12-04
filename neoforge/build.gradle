@@ -10,6 +10,7 @@ architectury {
 configurations {
     common
     shadowCommon
+    neoForge
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
     developmentNeoForge.extendsFrom common
