@@ -64,10 +64,10 @@ The server owns hit validation, state transitions, impulses, collision timing an
 
 目前已加入共享玩法规则、Fabric/NeoForge 工程入口、K 键按住/松开输入同步、服务器端绊倒与背后踢击判定、攻击冷却，以及布娃娃状态广播。
 
-仍在开发：真正的关节式布娃娃渲染、完整摔落伤害接入、受伤关闭背包行为，以及各加载器的实际启动和多人测试。
+已加入首版固定布娃娃姿态 Mixin，并在服务器确认实际受伤后通知客户端关闭背包界面。仍在开发：动态关节物理/姿态插值、完整摔落伤害接入，以及各加载器的实际启动和多人测试。
 
 Implemented so far: shared gameplay rules, Fabric/NeoForge entrypoints, K-key input synchronization, server-side trip/rear-kick detection, attack cooldowns and ragdoll-state replication.
 
-Still in development: articulated ragdoll rendering, complete fall-damage integration, close-inventory-on-damage behavior, and runtime/multiplayer validation.
+An initial fixed ragdoll pose mixin is now included, and confirmed damage triggers a client-side inventory-close signal. Still in development: dynamic joint physics/pose interpolation, complete fall-damage integration, and runtime/multiplayer validation.
 
 详见 / See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), and [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
