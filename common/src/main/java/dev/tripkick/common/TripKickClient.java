@@ -46,16 +46,28 @@ public final class TripKickClient {
                 RagdollSyncPayload.TYPE,
                 RagdollSyncPayload.CODEC,
                 (payload, context) -> context.queue(() ->
-                        ClientRagdollStates.apply(
-                                payload.entityId(),
-                                payload.active(),
-                                new Vec3(payload.impulseX(), payload.impulseY(), payload.impulseZ())
-                        ))
+                        {
+                            ClientRagdollStates.apply(
+                                    payload.entityId(),
+                                    payload.active(),
+                                    new Vec3(payload.impulseX(), payload.impulseY(), payload.impulseZ())
+                            );
+
+                            if (minecraft.player != null
+                                    && minecraft.player.getId() == payload.entityId()) {
+                                if (payload.active()) {
+                                    RagdollCameraController.start(minecraft.player);
+                                } else {
+                                    RagdollCameraController.stop(minecraft.player);
+                                }
+                            }
+                        })
         );
 
         ClientTickEvent.CLIENT_POST.register(minecraft -> {
             if (minecraft.player == null) {
                 lastSentState = null;
+                RagdollCameraController.stop(null);
                 ClientRagdollStates.clear();
                 return;
             }
