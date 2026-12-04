@@ -1,13 +1,13 @@
 package dev.tripkick.common;
 
 /**
- * Server-owned ragdoll lifecycle. A new collision restarts the recovery delay.
- * Elytra is intentionally independent from ragdoll state.
+ * Server-owned ragdoll lifecycle. Any new blocking collision restarts the
+ * recovery delay; one uninterrupted second without collision is sufficient
+ * to recover, including while the player is still airborne.
  */
 public final class RagdollState {
     private boolean active;
     private boolean elytraFlying;
-    private boolean hasCollided;
     private boolean previousCollision;
     private long clearSinceNanos = -1;
     private double accumulatedFallDistance;
@@ -30,7 +30,6 @@ public final class RagdollState {
 
     public void activate() {
         active = true;
-        hasCollided = false;
         previousCollision = false;
         clearSinceNanos = -1;
         accumulatedFallDistance = 0;
@@ -38,7 +37,6 @@ public final class RagdollState {
 
     public void deactivate() {
         active = false;
-        hasCollided = false;
         previousCollision = false;
         clearSinceNanos = -1;
         accumulatedFallDistance = 0;
@@ -51,9 +49,9 @@ public final class RagdollState {
     }
 
     /**
-     * Call once per server tick with a monotonic timestamp. Ragdoll cannot
-     * recover before its first collision. A new collision edge resets the
-     * one-second quiet period; continuous contact is treated as one collision.
+     * Call once per server tick with a monotonic timestamp. The quiet timer
+     * starts immediately when no collision is present. A new collision edge
+     * clears it; continuous contact is treated as one collision event.
      */
     public boolean tick(boolean blockingCollision, long nowNanos, long recoveryNanos) {
         if (!active) {
@@ -64,12 +62,11 @@ public final class RagdollState {
         previousCollision = blockingCollision;
 
         if (newCollision) {
-            hasCollided = true;
             clearSinceNanos = -1;
             return false;
         }
 
-        if (!hasCollided || blockingCollision) {
+        if (blockingCollision) {
             return false;
         }
 
