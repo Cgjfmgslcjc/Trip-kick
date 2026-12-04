@@ -21,19 +21,21 @@ class TripKickRulesTest {
     }
 
     @Test
-    void rearKickRequiresTargetBehind() {
-        var kicker = new PlayerMotion(new Vec3(0, 0, 0), new Vec3(0, 0, 1));
-        var behind = new PlayerMotion(new Vec3(0, 0, -1), new Vec3(0, 0, 1));
-        var ahead = new PlayerMotion(new Vec3(0, 0, 1), new Vec3(0, 0, -1));
-        assertTrue(TripKickRules.canRearKick(kicker, behind, config));
-        assertFalse(TripKickRules.canRearKick(kicker, ahead, config));
+    void rearKickRequiresAttackerBehindTargetAndBothFacingForward() {
+        var attacker = new PlayerMotion(new Vec3(0, 0, 0), new Vec3(0, 0, 1));
+        var targetFacingAway = new PlayerMotion(new Vec3(0, 0, 1), new Vec3(0, 0, 1));
+        var targetFacingAttacker = new PlayerMotion(new Vec3(0, 0, 1), new Vec3(0, 0, -1));
+
+        assertTrue(TripKickRules.canRearKick(attacker, targetFacingAway, config));
+        assertFalse(TripKickRules.canRearKick(attacker, targetFacingAttacker, config));
     }
 
     @Test
-    void rearKickImpulsePointsForward() {
-        var kicker = new PlayerMotion(new Vec3(0, 0, 0), new Vec3(0, 0, 1));
-        Vec3 impulse = TripKickRules.rearKickImpulse(kicker, config);
-        assertTrue(impulse.z() > 0);
+    void rearKickImpulseFollowsTargetsForwardDirection() {
+        var target = new PlayerMotion(new Vec3(0, 0, 1), new Vec3(1, 0, 0));
+        Vec3 impulse = TripKickRules.rearKickImpulse(target, config);
+        assertTrue(impulse.x() > 0);
+        assertEquals(0, impulse.z());
         assertEquals(config.upwardImpulse(), impulse.y());
     }
 }
