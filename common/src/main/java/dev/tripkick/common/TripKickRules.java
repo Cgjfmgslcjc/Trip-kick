@@ -53,6 +53,16 @@ public final class TripKickRules {
                 && targetFacingAway >= config.rearKickDotThreshold();
     }
 
+    /** A trip adds a small forward/upward shove so the target actually stumbles. */
+    public static Vec3 tripImpulse(PlayerMotion kicker, TripKickConfig config) {
+        Vec3 forward = kicker.horizontalLook();
+        return new Vec3(
+                forward.x() * config.forwardImpulse() * 0.18,
+                config.upwardImpulse() * 0.25,
+                forward.z() * config.forwardImpulse() * 0.18
+        );
+    }
+
     /** A rear kick sends the target along the direction they were facing. */
     public static Vec3 rearKickImpulse(PlayerMotion target, TripKickConfig config) {
         Vec3 forward = target.horizontalLook();
