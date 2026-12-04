@@ -1,0 +1,48 @@
+plugins {
+    id "java"
+}
+
+repositories {
+    mavenCentral()
+    maven { url = "https://repo.papermc.io/repository/maven-public/" }
+}
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:26.1.2.build.74-stable"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir "../common/src/main/java"
+            include "dev/tripkick/common/Vec3.java"
+            include "dev/tripkick/common/PlayerMotion.java"
+            include "dev/tripkick/common/TripKickConfig.java"
+            include "dev/tripkick/common/TripKickRules.java"
+            include "dev/tripkick/common/TripKickEngine.java"
+            include "dev/tripkick/common/RagdollState.java"
+        }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 25
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("plugin.yml") {
+        expand version: project.version
+    }
+}
+
+jar {
+    archiveBaseName = "tripkick-paper"
+}
