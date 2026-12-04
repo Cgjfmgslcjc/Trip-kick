@@ -51,6 +51,13 @@ tasks.register("universalJar", Jar) {
     from({ zipTree(project(":fabric").tasks.named("shadowJar").get().archiveFile.get().asFile) })
     from({ zipTree(project(":neoforge").tasks.named("shadowJar").get().archiveFile.get().asFile) })
     from({ zipTree(project(":paper").tasks.named("jar").get().archiveFile.get().asFile) })
+    // Architectury Loom injects a platform-specific helper into each platform
+    // jar. This project does not reference that generated helper; omitting it
+    // avoids shipping Fabric's hard-coded target marker on NeoForge (and vice versa).
+    exclude { details ->
+        details.path.startsWith("architectury_inject_")
+                && details.path.endsWith("/PlatformMethods.class")
+    }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
