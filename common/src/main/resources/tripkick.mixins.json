@@ -3,7 +3,8 @@
   "package": "dev.tripkick.mixin",
   "client": [
     "HumanoidModelRagdollMixin",
-    "CameraRagdollMixin"
+    "CameraRagdollMixin",
+    "LivingEntityRagdollBodyMixin"
   ],
   "injectors": {
     "defaultRequire": 1
