@@ -1,13 +1,49 @@
-architectury {
-    common("fabric", "neoforge")
+plugins {
+    id "com.gradleup.shadow" version "9.6.1"
+}
+
+configurations {
+    shadowCommon
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    minecraft "com.mojang:minecraft:${rootProject.architectury.minecraft}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     implementation "dev.architectury:architectury:${rootProject.architectury_api_version}"
 
     testImplementation platform("org.junit:junit-bom:6.0.3")
     testImplementation "org.junit.jupiter:junit-jupiter"
+}
+
+architectury {
+    common("fabric", "neoforge")
+}
+
+jar {
+    archiveClassifier = "raw"
+}
+
+java {
+    withSourcesJar()
+}
+
+shadowJar {
+    dependsOn(jar)
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = null
+}
+
+configurations {
+    apiElements {
+        outgoing.artifacts.clear()
+        outgoing.artifact(shadowJar)
+    }
+    runtimeElements {
+        outgoing.artifacts.clear()
+        outgoing.artifact(shadowJar)
+    }
 }
 
 tasks.withType(Test).configureEach {
