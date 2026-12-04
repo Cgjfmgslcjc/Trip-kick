@@ -1,0 +1,6 @@
+name: TripKick
+version: '${version}'
+main: dev.tripkick.paper.TripKickPaperPlugin
+api-version: '26.1'
+description: Paper server adapter for the TripKick client mod.
+authors: [TripKick contributors]
