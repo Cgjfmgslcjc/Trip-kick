@@ -38,6 +38,7 @@ public final class TripKick {
         PlayerEvent.PLAYER_QUIT.register(player ->
                 LegInputState.forget(player.getUUID()));
 
+        TripKickServer.initialize();
         EnvExecutor.runInEnv(Env.CLIENT, () -> TripKickClient::initialize);
 
         System.getLogger(MOD_NAME).log(System.Logger.Level.INFO,
