@@ -5,29 +5,54 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RagdollStateTest {
     @Test
-    void firstCollisionStartsRecoveryAndLaterCollisionResetsIt() {
+    void recoversAfterOneCollisionFreeSecondEvenWhileAirborne() {
         var state = new RagdollState();
         state.activate();
         long second = 1_000_000_000L;
 
-        // It must not recover before the first impact.
+        assertFalse(state.tick(false, 0, second));
+        assertFalse(state.tick(false, 999_999_999L, second));
+        assertTrue(state.tick(false, second, second));
+        assertFalse(state.isActive());
+    }
+
+    @Test
+    void aNewCollisionResetsTheFullRecoveryDelay() {
+        var state = new RagdollState();
+        state.activate();
+        long second = 1_000_000_000L;
+
+        // The initial collision-free period begins immediately.
         assertFalse(state.tick(false, 0, second));
         assertFalse(state.tick(false, 500_000_000L, second));
 
-        // First collision; sustained contact counts as one collision event.
+        // A collision interrupts and resets the quiet period.
         assertFalse(state.tick(true, 600_000_000L, second));
         assertFalse(state.tick(true, 800_000_000L, second));
 
-        // Quiet time starts after contact ends.
+        // The timer starts again after contact ends.
         assertFalse(state.tick(false, 900_000_000L, second));
-        assertFalse(state.tick(false, 1_700_000_000L, second));
+        assertFalse(state.tick(false, 1_899_999_999L, second));
 
-        // A new collision resets the full recovery delay.
-        assertFalse(state.tick(true, 1_800_000_000L, second));
-        assertFalse(state.tick(false, 1_900_000_000L, second));
-        assertFalse(state.tick(false, 2_800_000_000L, second));
-        assertTrue(state.tick(false, 2_900_000_000L, second));
+        // A second collision restarts it again.
+        assertFalse(state.tick(true, 1_950_000_000L, second));
+        assertFalse(state.tick(false, 2_000_000_000L, second));
+        assertFalse(state.tick(false, 2_999_999_999L, second));
+        assertTrue(state.tick(false, 3_000_000_000L, second));
         assertFalse(state.isActive());
+    }
+
+    @Test
+    void continuousContactDoesNotResetTimerEveryTick() {
+        var state = new RagdollState();
+        state.activate();
+        long second = 1_000_000_000L;
+
+        assertFalse(state.tick(true, 0, second));
+        assertFalse(state.tick(true, 500_000_000L, second));
+        assertFalse(state.tick(false, 600_000_000L, second));
+        assertFalse(state.tick(false, 1_599_999_999L, second));
+        assertTrue(state.tick(false, 1_600_000_000L, second));
     }
 
     @Test
