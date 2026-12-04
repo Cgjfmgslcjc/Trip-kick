@@ -30,7 +30,7 @@ public abstract class CameraRagdollMixin {
         Camera camera = (Camera) (Object) this;
 
         if (player == null || camera.entity() != player
-                || !RagdollCameraController.isActive()) {
+                || !RagdollCameraController.isActiveFor(player)) {
             return;
         }
 
