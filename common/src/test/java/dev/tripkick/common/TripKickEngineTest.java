@@ -30,6 +30,7 @@ class TripKickEngineTest {
         var hit = engine.tryHit(attackerId, targetId, attacker, frontTarget, true, 0).orElseThrow();
 
         assertEquals(TripKickEngine.HitType.TRIP, hit.type());
-        assertEquals(Vec3.ZERO, hit.impulse());
+        assertTrue(hit.impulse().z() > 0);
+        assertTrue(hit.impulse().y() > 0);
     }
 }
