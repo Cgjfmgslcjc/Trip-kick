@@ -11,9 +11,9 @@ configurations {
     common
     shadowCommon
     neoForge
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentNeoForge.extendsFrom common
+    compileClasspath.extendsFrom common, neoForge
+    runtimeClasspath.extendsFrom common, neoForge
+    developmentNeoForge.extendsFrom common, neoForge
 }
 
 dependencies {
