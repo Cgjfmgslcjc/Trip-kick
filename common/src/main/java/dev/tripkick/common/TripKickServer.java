@@ -64,6 +64,7 @@ public final class TripKickServer {
                 var result = hit.get();
                 RagdollState state = RAGDOLLS.computeIfAbsent(target.getUUID(), ignored -> new RagdollState());
                 state.activate();
+                state.setBodyYaw(target.yBodyRot);
 
                 Vec3 impulse = result.impulse();
                 if (impulse.lengthSquared() > 0) {
@@ -132,8 +133,10 @@ public final class TripKickServer {
 
     private static void broadcast(ServerPlayer target, boolean active, Vec3 impulse) {
         var velocity = target.getDeltaMovement();
+        RagdollState state = RAGDOLLS.get(target.getUUID());
+        float bodyYaw = state == null ? target.yBodyRot : state.bodyYaw();
         var payload = new RagdollSyncPayload(
-                target.getId(), active, target.yBodyRot,
+                target.getId(), active, bodyYaw,
                 impulse.x(), impulse.y(), impulse.z(),
                 velocity.x, velocity.y, velocity.z);
         NetworkManager.sendToPlayers(((ServerLevel) target.level()).players(), payload);
