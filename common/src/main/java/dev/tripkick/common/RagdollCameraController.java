@@ -21,13 +21,13 @@ public final class RagdollCameraController {
 
     private RagdollCameraController() {}
 
-    public static void start(LocalPlayer player) {
+    public static void start(LocalPlayer player, float synchronizedBodyYaw) {
         if (active) {
             return;
         }
         entryYaw = player.getYRot();
         entryPitch = player.getXRot();
-        bodyYaw = entryYaw;
+        bodyYaw = synchronizedBodyYaw;
         lastYawOffset = 0;
         lastPitchOffset = 0;
         player.setYBodyRot(bodyYaw);
