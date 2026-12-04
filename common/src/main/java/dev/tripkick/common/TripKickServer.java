@@ -109,7 +109,8 @@ public final class TripKickServer {
 
     private static void broadcast(ServerPlayer target, boolean active, Vec3 impulse) {
         var payload = new RagdollSyncPayload(
-                target.getId(), active, impulse.x(), impulse.y(), impulse.z());
+                target.getId(), active, target.yBodyRot,
+                impulse.x(), impulse.y(), impulse.z());
         NetworkManager.sendToPlayers(((ServerLevel) target.level()).players(), payload);
     }
 }
