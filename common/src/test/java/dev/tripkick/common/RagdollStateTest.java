@@ -28,6 +28,7 @@ class RagdollStateTest {
 
         assertTrue(state.isActive());
         assertTrue(state.isElytraFlying());
-        assertEquals(0, state.landingDamageDistance());
+        assertEquals(0, state.consumeLandingDamageDistance());
+        assertFalse(state.isActive());
     }
 }
