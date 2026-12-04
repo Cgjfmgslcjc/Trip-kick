@@ -8,7 +8,9 @@ architectury {
 }
 
 subprojects {
-    apply plugin: "dev.architectury.loom-no-remap"
+    if (it.name != "paper") {
+        apply plugin: "dev.architectury.loom-no-remap"
+    }
 
     repositories {
         maven { url = "https://maven.neoforged.net/releases/" }
@@ -26,7 +28,7 @@ allprojects {
 
     group = rootProject.maven_group
 
-    if (it.name != "neoforge_coremods") {
+    if (it.name != "neoforge_coremods" && it.name != "paper") {
         apply plugin: "architectury-plugin"
     }
 
@@ -34,4 +36,20 @@ allprojects {
         options.encoding = "UTF-8"
         options.release = 25
     }
+}
+
+
+/**
+ * One distributable for Fabric and NeoForge. The Paper plugin descriptor and
+ * entrypoint are also included so this same archive can be dropped into a
+ * Paper server's plugins directory; Paper-only users may use the smaller jar.
+ */
+tasks.register("universalJar", Jar) {
+    dependsOn(":fabric:shadowJar", ":neoforge:shadowJar", ":paper:jar")
+    archiveBaseName = rootProject.archives_name
+    archiveClassifier = "universal"
+    from({ zipTree(project(":fabric").tasks.named("shadowJar").get().archiveFile.get().asFile) })
+    from({ zipTree(project(":neoforge").tasks.named("shadowJar").get().archiveFile.get().asFile) })
+    from({ zipTree(project(":paper").tasks.named("jar").get().archiveFile.get().asFile) })
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
