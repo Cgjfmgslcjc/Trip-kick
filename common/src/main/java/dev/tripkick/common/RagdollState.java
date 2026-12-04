@@ -33,6 +33,10 @@ public final class RagdollState {
         return bodyYaw;
     }
 
+    public boolean hasCollided() {
+        return hasCollided;
+    }
+
     public void setBodyYaw(float bodyYaw) {
         this.bodyYaw = bodyYaw;
     }
