@@ -13,6 +13,7 @@ public final class RagdollCameraController {
     public record View(float yaw, float pitch, float yawOffset, float pitchOffset) {}
 
     private static boolean active;
+    private static LocalPlayer owner;
     private static float bodyYaw;
     private static float entryYaw;
     private static float entryPitch;
@@ -22,9 +23,11 @@ public final class RagdollCameraController {
     private RagdollCameraController() {}
 
     public static void start(LocalPlayer player, float synchronizedBodyYaw) {
-        if (active) {
+        if (active && owner == player) {
             return;
         }
+        active = false;
+        owner = player;
         entryYaw = player.getYRot();
         entryPitch = player.getXRot();
         bodyYaw = synchronizedBodyYaw;
@@ -37,17 +40,22 @@ public final class RagdollCameraController {
     }
 
     public static void stop(LocalPlayer player) {
-        if (active && player != null) {
+        if (active && owner == player && player != null) {
             player.setYBodyRot(player.getYRot());
             player.setYHeadRot(player.getYRot());
         }
         active = false;
+        owner = null;
         lastYawOffset = 0;
         lastPitchOffset = 0;
     }
 
     public static boolean isActive() {
         return active;
+    }
+
+    public static boolean isActiveFor(LocalPlayer player) {
+        return active && owner == player;
     }
 
     public static float yawOffset() {
