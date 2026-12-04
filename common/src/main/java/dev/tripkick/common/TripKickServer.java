@@ -5,6 +5,7 @@ import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.tripkick.common.network.RagdollSyncPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +39,8 @@ public final class TripKickServer {
                 return;
             }
 
-            for (ServerPlayer target : serverPlayer.getServer().getPlayerList().getPlayers()) {
+            ServerLevel level = (ServerLevel) serverPlayer.level();
+            for (ServerPlayer target : level.players()) {
                 if (target == serverPlayer || target.isSpectator()) {
                     continue;
                 }
@@ -105,6 +107,6 @@ public final class TripKickServer {
     private static void broadcast(ServerPlayer target, boolean active, Vec3 impulse) {
         var payload = new RagdollSyncPayload(
                 target.getId(), active, impulse.x(), impulse.y(), impulse.z());
-        NetworkManager.sendToPlayers(target.getServer().getPlayerList().getPlayers(), payload);
+        NetworkManager.sendToPlayers(((ServerLevel) target.level()).players(), payload);
     }
 }
