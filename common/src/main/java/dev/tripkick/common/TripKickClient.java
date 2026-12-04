@@ -45,8 +45,10 @@ public final class TripKickClient {
                 NetworkManager.Side.S2C,
                 RagdollSyncPayload.TYPE,
                 RagdollSyncPayload.CODEC,
-                (payload, context) -> context.queue(() ->
-                        {
+                (payload, context) -> context.queue(() -> {
+                            net.minecraft.client.Minecraft minecraft =
+                                    net.minecraft.client.Minecraft.getInstance();
+
                             ClientRagdollStates.apply(
                                     payload.entityId(),
                                     payload.active(),
