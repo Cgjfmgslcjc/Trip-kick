@@ -50,8 +50,8 @@ public final class RagdollState {
 
     /**
      * Call once per server tick with a monotonic timestamp. The quiet timer
-     * starts immediately when no collision is present. A new collision edge
-     * clears it; continuous contact is treated as one collision event.
+     * starts immediately. Every new collision edge restarts it; sustained
+     * contact is treated as one collision event rather than repeated impacts.
      */
     public boolean tick(boolean blockingCollision, long nowNanos, long recoveryNanos) {
         if (!active) {
@@ -61,18 +61,8 @@ public final class RagdollState {
         boolean newCollision = blockingCollision && !previousCollision;
         previousCollision = blockingCollision;
 
-        if (newCollision) {
-            clearSinceNanos = -1;
-            return false;
-        }
-
-        if (blockingCollision) {
-            return false;
-        }
-
-        if (clearSinceNanos < 0) {
+        if (newCollision || clearSinceNanos < 0) {
             clearSinceNanos = nowNanos;
-            return false;
         }
 
         if (nowNanos - clearSinceNanos >= recoveryNanos) {
