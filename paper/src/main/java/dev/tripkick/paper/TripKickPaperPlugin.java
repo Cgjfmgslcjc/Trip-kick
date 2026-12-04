@@ -138,7 +138,8 @@ public final class TripKickPaperPlugin extends JavaPlugin implements Listener {
 
         boolean gliding = player.isGliding();
         state.setElytraFlying(gliding);
-        boolean collision = detectCollision(previous, samples.get(id), player);
+        boolean collision = detectCollision(previous, samples.get(id), player)
+                || (!state.hasCollided() && player.isOnGround());
         var impact = state.observeCollision(collision, player.getLocation().getY(),
                 System.nanoTime(), gliding);
         if (impact.fallDamageDistance() > 0 && !gliding && !player.isDead()) {
