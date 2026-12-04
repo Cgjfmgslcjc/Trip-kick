@@ -44,7 +44,8 @@ public final class TripKickEngine {
             hit = new Hit(attackerId, targetId, HitType.REAR_KICK,
                     TripKickRules.rearKickImpulse(target, config));
         } else if (TripKickRules.canTrip(attacker, target, config)) {
-            hit = new Hit(attackerId, targetId, HitType.TRIP, Vec3.ZERO);
+            hit = new Hit(attackerId, targetId, HitType.TRIP,
+                    TripKickRules.tripImpulse(attacker, config));
         } else {
             return Optional.empty();
         }
