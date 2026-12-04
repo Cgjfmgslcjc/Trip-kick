@@ -52,6 +52,6 @@ Run development clients:
 
 ## Status
 
-The repository currently contains the shared gameplay-rule prototype and the initial multi-loader project structure. In-game input, networking, animation, collision hooks and damage integration are still under development.
+The repository now contains the shared gameplay rules, Fabric/NeoForge entrypoints, a configurable K keybind, client-to-server held-input synchronization, server-side trip/rear-kick detection, cooldowns and ragdoll-state replication. The actual articulated ragdoll renderer, full damage integration, inventory-close-on-damage behavior and loader runtime tests are still under development.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), and [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
