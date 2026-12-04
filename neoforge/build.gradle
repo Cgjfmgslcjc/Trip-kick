@@ -2,6 +2,15 @@ plugins {
     id "com.gradleup.shadow" version "9.6.1"
 }
 
+configurations {
+    shadowCommon
+    dev
+}
+
+artifacts {
+    dev(jar)
+}
+
 architectury {
     platformSetupLoomIde()
     neoForge()
@@ -35,6 +44,10 @@ jar {
     archiveClassifier = "raw"
 }
 
+java {
+    withSourcesJar()
+}
+
 shadowJar {
     dependsOn(jar)
     mainSpec.sourcePaths.clear()
@@ -42,6 +55,17 @@ shadowJar {
     exclude "fabric.mod.json"
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = null
+}
+
+configurations {
+    apiElements {
+        outgoing.artifacts.clear()
+        outgoing.artifact(shadowJar)
+    }
+    runtimeElements {
+        outgoing.artifacts.clear()
+        outgoing.artifact(shadowJar)
+    }
 }
 
 tasks.assemble.dependsOn(tasks.shadowJar)
