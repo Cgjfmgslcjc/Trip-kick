@@ -34,15 +34,16 @@ public abstract class HumanoidModelRagdollMixin {
         }
 
         float roll = (float) Math.max(-0.35, Math.min(0.35, ragdoll.impulse().x() * 0.12));
-        body.xRot = 1.42f;
-        body.zRot = roll;
-        head.xRot = -0.18f;
-        rightArm.xRot = 0.55f;
-        leftArm.xRot = 0.55f;
+        float wobble = (float) Math.sin(state.ageInTicks * 0.55f) * 0.07f;
+        body.xRot = 1.42f + wobble;
+        body.zRot = roll + (float) Math.cos(state.ageInTicks * 0.31f) * 0.05f;
+        head.xRot = -0.18f - wobble * 0.25f;
+        rightArm.xRot = 0.55f + wobble;
+        leftArm.xRot = 0.55f - wobble;
         rightArm.zRot = -0.72f;
         leftArm.zRot = 0.72f;
-        rightLeg.xRot = -0.22f;
-        leftLeg.xRot = -0.34f;
+        rightLeg.xRot = -0.22f - wobble;
+        leftLeg.xRot = -0.34f + wobble;
         rightLeg.zRot = -0.12f;
         leftLeg.zRot = 0.12f;
     }
