@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "tripkick",
+  "version": "${version}",
+  "name": "TripKick",
+  "description": "A multiplayer trip and kick mod with synchronized ragdoll gameplay.",
+  "authors": ["TripKick contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.tripkick.fabric.TripKickFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.5",
+    "minecraft": "26.1.2",
+    "java": ">=25",
+    "fabric-api": ">=0.154.0"
+  }
+}
