@@ -62,11 +62,11 @@ The server owns hit validation, state transitions, impulses, collision timing an
 
 ## 当前进度 / Status
 
-目前已加入共享玩法规则、Fabric/NeoForge 工程入口、K 键按住/松开输入同步、服务器端绊倒与背后踢击判定、攻击冷却，以及布娃娃状态广播。
+目前已加入共享玩法规则、Fabric/NeoForge 工程入口、K 键按住/松开输入同步、服务器端绊倒与背后踢击判定、攻击冷却、布娃娃状态广播，以及首版布娃娃姿态和受伤关闭背包逻辑。最新 CI 已通过 JDK 25 / Gradle 构建与测试，并生成 Fabric、NeoForge JAR；游戏内启动和多人实测仍待完成。
 
 已加入首版固定布娃娃姿态 Mixin，并在服务器确认实际受伤后通知客户端关闭背包界面。仍在开发：动态关节物理/姿态插值、完整摔落伤害接入，以及各加载器的实际启动和多人测试。
 
-Implemented so far: shared gameplay rules, Fabric/NeoForge entrypoints, K-key input synchronization, server-side trip/rear-kick detection, attack cooldowns and ragdoll-state replication.
+Implemented so far: shared gameplay rules, Fabric/NeoForge entrypoints, K-key input synchronization, server-side trip/rear-kick detection, attack cooldowns, ragdoll-state replication, an initial ragdoll pose and close-inventory-on-damage logic. The latest CI passed the JDK 25 / Gradle build and tests and produced Fabric and NeoForge jars; in-game startup and multiplayer testing remain.
 
 An initial fixed ragdoll pose mixin is now included, and confirmed damage triggers a client-side inventory-close signal. Still in development: dynamic joint physics/pose interpolation, complete fall-damage integration, and runtime/multiplayer validation.
 
