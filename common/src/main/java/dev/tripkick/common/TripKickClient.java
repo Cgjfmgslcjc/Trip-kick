@@ -6,13 +6,19 @@ import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.tripkick.common.network.LegInputPayload;
 import dev.tripkick.common.network.RagdollSyncPayload;
 import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.resources.Identifier;
 
 /** Loaded only on a physical client through EnvExecutor. */
 public final class TripKickClient {
+    private static final KeyMapping.Category CATEGORY =
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(TripKick.MOD_ID, "main"));
+
     private static final KeyMapping EXTEND_LEG = new KeyMapping(
             "key.tripkick.extend_leg",
-            75,
-            "key.categories.tripkick"
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_K,
+            CATEGORY
     );
 
     private static Boolean lastSentState;
