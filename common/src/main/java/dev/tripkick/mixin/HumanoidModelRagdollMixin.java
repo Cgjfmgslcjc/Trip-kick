@@ -37,7 +37,7 @@ public abstract class HumanoidModelRagdollMixin {
         float wobble = (float) Math.sin(state.ageInTicks * 0.55f) * 0.07f;
         body.xRot = 1.42f + wobble;
         body.zRot = roll + (float) Math.cos(state.ageInTicks * 0.31f) * 0.05f;
-        head.xRot = -0.18f - wobble * 0.25f;
+        head.xRot += -0.18f - wobble * 0.25f;
         rightArm.xRot = 0.55f + wobble;
         leftArm.xRot = 0.55f - wobble;
         rightArm.zRot = -0.72f;
