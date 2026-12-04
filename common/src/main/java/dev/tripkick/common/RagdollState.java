@@ -2,8 +2,8 @@ package dev.tripkick.common;
 
 /**
  * Server-owned ragdoll lifecycle. Any new blocking collision restarts the
- * recovery delay; one uninterrupted second without collision is sufficient
- * to recover, including while the player is still airborne.
+ * recovery delay; one uninterrupted second without a new collision event is
+ * sufficient to recover, including while the player is still airborne.
  */
 public final class RagdollState {
     private boolean active;
