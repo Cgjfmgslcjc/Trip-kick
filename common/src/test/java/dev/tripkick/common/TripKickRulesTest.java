@@ -21,6 +21,14 @@ class TripKickRulesTest {
     }
 
     @Test
+    void hitChecksRejectTargetsAtDifferentVerticalLevels() {
+        var kicker = new PlayerMotion(new Vec3(0, 0, 0), new Vec3(0, 0, 1));
+        var elevatedTarget = new PlayerMotion(new Vec3(0, 3, 1), new Vec3(0, 0, 1));
+        assertFalse(TripKickRules.canTrip(kicker, elevatedTarget, config));
+        assertFalse(TripKickRules.canRearKick(kicker, elevatedTarget, config));
+    }
+
+    @Test
     void rearKickRequiresAttackerBehindTargetAndBothFacingForward() {
         var attacker = new PlayerMotion(new Vec3(0, 0, 0), new Vec3(0, 0, 1));
         var targetFacingAway = new PlayerMotion(new Vec3(0, 0, 1), new Vec3(0, 0, 1));
