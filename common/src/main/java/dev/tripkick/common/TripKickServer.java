@@ -38,7 +38,7 @@ public final class TripKickServer {
                 return;
             }
 
-            for (ServerPlayer target : serverPlayer.serverLevel().players()) {
+            for (ServerPlayer target : serverPlayer.getServer().getPlayerList().getPlayers()) {
                 if (target == serverPlayer || target.isSpectator()) {
                     continue;
                 }
@@ -105,6 +105,6 @@ public final class TripKickServer {
     private static void broadcast(ServerPlayer target, boolean active, Vec3 impulse) {
         var payload = new RagdollSyncPayload(
                 target.getId(), active, impulse.x(), impulse.y(), impulse.z());
-        NetworkManager.sendToPlayers(target.serverLevel().players(), payload);
+        NetworkManager.sendToPlayers(target.getServer().getPlayerList().getPlayers(), payload);
     }
 }
