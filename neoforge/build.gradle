@@ -19,6 +19,7 @@ architectury {
 configurations {
     common
     shadowCommon
+    neoForge
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
     developmentNeoForge.extendsFrom common
@@ -27,6 +28,9 @@ configurations {
 dependencies {
     minecraft "com.mojang:minecraft:${rootProject.architectury.minecraft}"
     neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
+    implementation "net.neoforged:neoforge:${rootProject.neoforge_version}:universal"
+    implementation "net.neoforged.fancymodloader:loader:11.0.15"
+    implementation "net.neoforged:bus:8.0.5"
     implementation "dev.architectury:architectury-neoforge:${rootProject.architectury_api_version}"
 
     common(project(path: ":common")) { transitive false }
