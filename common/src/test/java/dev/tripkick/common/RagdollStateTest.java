@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RagdollStateTest {
     @Test
-    void recoversAfterOneCollisionFreeSecondEvenWhileAirborne() {
+    void recoversAfterOneCollisionFreeSecondWhileAirborne() {
         var state = new RagdollState();
         state.activate();
         long second = 1_000_000_000L;
@@ -17,42 +17,36 @@ class RagdollStateTest {
     }
 
     @Test
-    void aNewCollisionResetsTheFullRecoveryDelay() {
+    void aCollisionRestartsTheTimerAndSustainedContactCountsOnce() {
         var state = new RagdollState();
         state.activate();
         long second = 1_000_000_000L;
 
-        // The initial collision-free period begins immediately.
         assertFalse(state.tick(false, 0, second));
         assertFalse(state.tick(false, 500_000_000L, second));
 
-        // A collision interrupts and resets the quiet period.
+        // Impact resets the timer; continuous contact is not a new impact.
         assertFalse(state.tick(true, 600_000_000L, second));
         assertFalse(state.tick(true, 800_000_000L, second));
-
-        // The timer starts again after contact ends.
-        assertFalse(state.tick(false, 900_000_000L, second));
-        assertFalse(state.tick(false, 1_899_999_999L, second));
-
-        // A second collision restarts it again.
-        assertFalse(state.tick(true, 1_950_000_000L, second));
-        assertFalse(state.tick(false, 2_000_000_000L, second));
-        assertFalse(state.tick(false, 2_999_999_999L, second));
-        assertTrue(state.tick(false, 3_000_000_000L, second));
+        assertFalse(state.tick(true, 1_500_000_000L, second));
+        assertFalse(state.tick(false, 1_599_999_999L, second));
+        assertTrue(state.tick(false, 1_600_000_000L, second));
         assertFalse(state.isActive());
     }
 
     @Test
-    void continuousContactDoesNotResetTimerEveryTick() {
+    void aSecondSeparatedCollisionRestartsTheTimerAgain() {
         var state = new RagdollState();
         state.activate();
         long second = 1_000_000_000L;
 
-        assertFalse(state.tick(true, 0, second));
-        assertFalse(state.tick(true, 500_000_000L, second));
-        assertFalse(state.tick(false, 600_000_000L, second));
-        assertFalse(state.tick(false, 1_599_999_999L, second));
-        assertTrue(state.tick(false, 1_600_000_000L, second));
+        assertFalse(state.tick(false, 0, second));
+        assertFalse(state.tick(true, 100_000_000L, second));
+        assertFalse(state.tick(false, 200_000_000L, second));
+        assertFalse(state.tick(true, 700_000_000L, second));
+        assertFalse(state.tick(false, 800_000_000L, second));
+        assertFalse(state.tick(false, 1_799_999_999L, second));
+        assertTrue(state.tick(false, 1_800_000_000L, second));
     }
 
     @Test
