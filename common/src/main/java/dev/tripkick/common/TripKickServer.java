@@ -90,9 +90,28 @@ public final class TripKickServer {
             return;
         }
 
-        state.setElytraFlying(player.isFallFlying());
+        boolean elytraFlying = player.isFallFlying();
+        state.setElytraFlying(elytraFlying);
         boolean collision = player.horizontalCollision || player.verticalCollision;
-        if (state.tick(collision, System.nanoTime(), CONFIG.recoveryNanos())) {
+        long nowNanos = System.nanoTime();
+
+        RagdollState.CollisionImpact impact = state.observeCollision(
+                collision, player.getY(), nowNanos, elytraFlying);
+        if (impact.fallDamageDistance() > 0 && player.isAlive()) {
+            player.causeFallDamage(
+                    (float) impact.fallDamageDistance(),
+                    1.0F,
+                    player.damageSources().fall()
+            );
+        }
+
+        // Ragdoll impacts own fall-damage settlement while active. Clear the
+        // vanilla accumulator to prevent the same landing being charged twice.
+        if (!elytraFlying) {
+            player.resetFallDistance();
+        }
+
+        if (state.tick(nowNanos, CONFIG.recoveryNanos())) {
             broadcast(player, false, Vec3.ZERO);
             RAGDOLLS.remove(player.getUUID());
         }
