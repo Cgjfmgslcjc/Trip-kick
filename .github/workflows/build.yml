@@ -32,8 +32,10 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: tripkick-26.1.2-builds
+          name: tripkick-26.1.2-universal-and-paper
           path: |
+            build/libs/*-universal.jar
+            paper/build/libs/*.jar
             fabric/build/libs/*.jar
             neoforge/build/libs/*.jar
           if-no-files-found: error
