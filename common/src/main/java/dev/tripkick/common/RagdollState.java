@@ -14,6 +14,7 @@ public final class RagdollState {
     }
 
     private boolean active;
+    private float bodyYaw;
     private boolean elytraFlying;
     private boolean previousCollision;
     private boolean hasCollided;
@@ -26,6 +27,14 @@ public final class RagdollState {
 
     public boolean isActive() {
         return active;
+    }
+
+    public float bodyYaw() {
+        return bodyYaw;
+    }
+
+    public void setBodyYaw(float bodyYaw) {
+        this.bodyYaw = bodyYaw;
     }
 
     public boolean isElytraFlying() {
