@@ -37,13 +37,14 @@ public final class TripKickServer {
 
             tickRagdoll(serverPlayer);
 
-            if (!LegInputState.isExtended(serverPlayer.getUUID())) {
+            if (!serverPlayer.isAlive() || serverPlayer.isSpectator()
+                    || !LegInputState.isExtended(serverPlayer.getUUID())) {
                 return;
             }
 
             ServerLevel level = (ServerLevel) serverPlayer.level();
             for (ServerPlayer target : level.players()) {
-                if (target == serverPlayer || target.isSpectator()) {
+                if (target == serverPlayer || !target.isAlive() || target.isSpectator()) {
                     continue;
                 }
 
