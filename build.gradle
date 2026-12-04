@@ -53,3 +53,8 @@ tasks.register("universalJar", Jar) {
     from({ zipTree(project(":paper").tasks.named("jar").get().archiveFile.get().asFile) })
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+
+tasks.named("assemble") {
+    dependsOn(tasks.named("universalJar"))
+}
