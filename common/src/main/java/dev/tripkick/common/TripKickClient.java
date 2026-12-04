@@ -53,6 +53,7 @@ public final class TripKickClient {
                                     payload.entityId(),
                                     payload.active(),
                                     new Vec3(payload.impulseX(), payload.impulseY(), payload.impulseZ()),
+                                    new Vec3(payload.velocityX(), payload.velocityY(), payload.velocityZ()),
                                     payload.bodyYaw()
                             );
 
