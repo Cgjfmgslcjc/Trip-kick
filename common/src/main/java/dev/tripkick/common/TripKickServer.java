@@ -4,6 +4,7 @@ import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.tripkick.common.network.RagdollSyncPayload;
+import dev.tripkick.common.network.CloseInventoryPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 
@@ -27,6 +28,7 @@ public final class TripKickServer {
         initialized = true;
 
         NetworkManager.registerS2CPayloadType(RagdollSyncPayload.TYPE, RagdollSyncPayload.CODEC);
+        NetworkManager.registerS2CPayloadType(CloseInventoryPayload.TYPE, CloseInventoryPayload.CODEC);
 
         TickEvent.PLAYER_PRE.register(player -> {
             if (!(player instanceof ServerPlayer serverPlayer)) {
