@@ -35,7 +35,7 @@ public abstract class CameraRagdollMixin {
         }
 
         RagdollCameraController.View view =
-                RagdollCameraController.captureViewAndLockBody(player);
+                RagdollCameraController.captureAndClampView(player);
 
         // Ragdoll view is always first-person: no orbiting or detached camera.
         this.detached = false;
