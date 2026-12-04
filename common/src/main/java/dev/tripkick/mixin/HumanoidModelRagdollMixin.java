@@ -1,6 +1,7 @@
 package dev.tripkick.mixin;
 
 import dev.tripkick.common.ClientRagdollStates;
+import dev.tripkick.common.RagdollPoseController;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** First-pass articulated pose. Physics and interpolation will replace these fixed angles. */
+/** Applies an interpolated, velocity-driven articulated ragdoll pose. */
 @Mixin(HumanoidModel.class)
 public abstract class HumanoidModelRagdollMixin {
     @Shadow @Final public ModelPart head;
@@ -24,27 +25,22 @@ public abstract class HumanoidModelRagdollMixin {
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
     private void tripkick$applyRagdollPose(HumanoidRenderState state, CallbackInfo ci) {
-        if (!(state instanceof AvatarRenderState avatar)) {
-            return;
-        }
-
+        if (!(state instanceof AvatarRenderState avatar)) return;
         ClientRagdollStates.Snapshot ragdoll = ClientRagdollStates.get(avatar.id);
-        if (ragdoll == null || !ragdoll.active()) {
-            return;
-        }
+        if (ragdoll == null || !ragdoll.active()) return;
 
-        float roll = (float) Math.max(-0.35, Math.min(0.35, ragdoll.impulse().x() * 0.12));
-        float wobble = (float) Math.sin(state.ageInTicks * 0.55f) * 0.07f;
-        body.xRot = 1.42f + wobble;
-        body.zRot = roll + (float) Math.cos(state.ageInTicks * 0.31f) * 0.05f;
-        head.xRot += -0.18f - wobble * 0.25f;
-        rightArm.xRot = 0.55f + wobble;
-        leftArm.xRot = 0.55f - wobble;
-        rightArm.zRot = -0.72f;
-        leftArm.zRot = 0.72f;
-        rightLeg.xRot = -0.22f - wobble;
-        leftLeg.xRot = -0.34f + wobble;
-        rightLeg.zRot = -0.12f;
-        leftLeg.zRot = 0.12f;
+        RagdollPoseController.Pose pose = RagdollPoseController.update(
+                avatar.id, ragdoll.velocity(), ragdoll.bodyYaw(), state.ageInTicks);
+        body.xRot = pose.bodyPitch();
+        body.zRot = pose.bodyRoll();
+        head.xRot += pose.headPitch();
+        rightArm.xRot = pose.rightArmPitch();
+        leftArm.xRot = pose.leftArmPitch();
+        rightArm.zRot = pose.rightArmRoll();
+        leftArm.zRot = pose.leftArmRoll();
+        rightLeg.xRot = pose.rightLegPitch();
+        leftLeg.xRot = pose.leftLegPitch();
+        rightLeg.zRot = pose.rightLegRoll();
+        leftLeg.zRot = pose.leftLegRoll();
     }
 }
