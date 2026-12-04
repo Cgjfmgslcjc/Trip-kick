@@ -64,8 +64,14 @@ public final class RagdollState {
         return false;
     }
 
-    /** Ragdoll landing damage must not stack with elytra flight. */
-    public double landingDamageDistance() {
-        return active && !elytraFlying ? accumulatedFallDistance : 0;
+    /**
+     * Consume the accumulated ragdoll fall distance on landing.
+     * The platform adapter should feed the returned distance into its normal
+     * damage pipeline, then apply armor/resistance as usual.
+     */
+    public double consumeLandingDamageDistance() {
+        double distance = active && !elytraFlying ? accumulatedFallDistance : 0;
+        deactivate();
+        return distance;
     }
 }
