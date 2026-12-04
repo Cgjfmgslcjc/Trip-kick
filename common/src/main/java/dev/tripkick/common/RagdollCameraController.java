@@ -50,6 +50,10 @@ public final class RagdollCameraController {
         return lastYawOffset;
     }
 
+    public static float pitchOffset() {
+        return lastPitchOffset;
+    }
+
     /**
      * Reads the vanilla mouse-updated player rotation, clamps it around the
      * ragdoll's entry orientation, then restores the body's stable rotation.
