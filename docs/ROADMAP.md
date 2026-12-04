@@ -4,8 +4,8 @@
 - [x] 建立 GitHub 仓库与项目说明。
 - [x] 建立 Architectury common / Fabric / NeoForge 工程模块。
 - [x] 固定 Minecraft 26.1.2、Java 25 与对应基础依赖版本。
-- [ ] 加入 Gradle Wrapper 并完成可复现构建。
-- [x] 配置 GitHub Actions 自动构建入口（首次构建仍在修复中）。
+- [x] 加入 Gradle Wrapper 并完成可复现构建。
+- [x] 配置 GitHub Actions 自动构建入口，并成功构建 Fabric / NeoForge JAR。
 
 ## 阶段 1：核心玩法
 - [x] 定义服务器权威的腿部输入状态。
@@ -32,8 +32,9 @@
 - [ ] 验证鞘翅控制与布娃娃姿态能够共存。
 
 ## 阶段 4：平台适配
-- [ ] Fabric 客户端与专用服务器完整测试。
-- [ ] NeoForge 客户端与专用服务器完整测试。
+- [x] Fabric 与 NeoForge 工程均通过 JDK 25 / Gradle CI 编译并生成 JAR。
+- [ ] Fabric 客户端与专用服务器实际启动、多人成对测试。
+- [ ] NeoForge 客户端与专用服务器实际启动、多人成对测试。
 - [ ] 评估 Forge 26.1.2 是否有可用加载器与构建链；若无法可靠适配则不强制支持。
 - [ ] 评估 Paper / Purpur 服务端插件 + 客户端模组方案。
 - [ ] 完成多人同步、协议握手和异常断线处理。
