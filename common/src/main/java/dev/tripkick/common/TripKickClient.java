@@ -52,7 +52,8 @@ public final class TripKickClient {
                             ClientRagdollStates.apply(
                                     payload.entityId(),
                                     payload.active(),
-                                    new Vec3(payload.impulseX(), payload.impulseY(), payload.impulseZ())
+                                    new Vec3(payload.impulseX(), payload.impulseY(), payload.impulseZ()),
+                                    payload.bodyYaw()
                             );
 
                             if (minecraft.player != null
