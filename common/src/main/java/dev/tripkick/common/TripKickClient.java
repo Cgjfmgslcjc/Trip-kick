@@ -6,6 +6,7 @@ import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.tripkick.common.network.LegInputPayload;
 import dev.tripkick.common.network.RagdollSyncPayload;
 import dev.tripkick.common.network.CloseInventoryPayload;
+import dev.tripkick.common.network.ServerHelloPayload;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -24,6 +25,7 @@ public final class TripKickClient {
     );
 
     private static Boolean lastSentState;
+    private static boolean paperServerBridge;
 
     private TripKickClient() {}
 
@@ -39,6 +41,14 @@ public final class TripKickClient {
                         net.minecraft.client.Minecraft.getInstance().setScreen(null);
                     }
                 })
+        );
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.S2C,
+                ServerHelloPayload.TYPE,
+                ServerHelloPayload.CODEC,
+                (payload, context) -> context.queue(() ->
+                        paperServerBridge = payload.protocolVersion() == ServerHelloPayload.CURRENT_PROTOCOL)
         );
 
         NetworkManager.registerReceiver(
@@ -71,6 +81,7 @@ public final class TripKickClient {
         ClientTickEvent.CLIENT_POST.register(minecraft -> {
             if (minecraft.player == null) {
                 lastSentState = null;
+                paperServerBridge = false;
                 RagdollCameraController.stop(null);
                 ClientRagdollStates.clear();
                 return;
@@ -78,7 +89,7 @@ public final class TripKickClient {
 
             boolean extended = EXTEND_LEG.isDown();
             if (lastSentState == null || lastSentState != extended) {
-                if (NetworkManager.canServerReceive(LegInputPayload.TYPE)) {
+                if (NetworkManager.canServerReceive(LegInputPayload.TYPE) || paperServerBridge) {
                     NetworkManager.sendToServer(new LegInputPayload(extended));
                     lastSentState = extended;
                 }
