@@ -45,8 +45,8 @@ class RagdollStateTest {
         assertFalse(state.tick(false, 200_000_000L, second));
         assertFalse(state.tick(true, 700_000_000L, second));
         assertFalse(state.tick(false, 800_000_000L, second));
-        assertFalse(state.tick(false, 1_799_999_999L, second));
-        assertTrue(state.tick(false, 1_800_000_000L, second));
+        assertFalse(state.tick(false, 1_699_999_999L, second));
+        assertTrue(state.tick(false, 1_700_000_000L, second));
     }
 
     @Test
