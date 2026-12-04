@@ -27,21 +27,29 @@ public final class TripKickRules {
         return lateralSquared <= config.tripHalfWidth() * config.tripHalfWidth();
     }
 
-    /** True when the target is behind the kicker and within kick reach. */
+    /**
+     * True when the kicker is behind the target, both players are facing the
+     * same direction, and the target is within kick reach.
+     */
     public static boolean canRearKick(PlayerMotion kicker, PlayerMotion target, TripKickConfig config) {
         Vec3 offset = target.position().subtract(kicker.position());
         Vec3 horizontal = new Vec3(offset.x(), 0, offset.z());
         double distanceSquared = horizontal.horizontalLengthSquared();
-        if (distanceSquared < 1.0e-9 || distanceSquared > config.rearKickRange() * config.rearKickRange()) {
+        if (distanceSquared < 1.0e-9
+                || distanceSquared > config.rearKickRange() * config.rearKickRange()) {
             return false;
         }
-        double alignment = kicker.horizontalLook().dot(horizontal.horizontalNormalize());
-        return alignment <= -config.rearKickDotThreshold();
+
+        Vec3 towardTarget = horizontal.horizontalNormalize();
+        double kickerAlignment = kicker.horizontalLook().dot(towardTarget);
+        double targetFacingAway = target.horizontalLook().dot(towardTarget);
+        return kickerAlignment >= config.rearKickDotThreshold()
+                && targetFacingAway >= config.rearKickDotThreshold();
     }
 
-    /** Kick launches the target along the attacker's forward direction. */
-    public static Vec3 rearKickImpulse(PlayerMotion kicker, TripKickConfig config) {
-        Vec3 forward = kicker.horizontalLook();
+    /** A rear kick sends the target along the direction they were facing. */
+    public static Vec3 rearKickImpulse(PlayerMotion target, TripKickConfig config) {
+        Vec3 forward = target.horizontalLook();
         return new Vec3(forward.x() * config.forwardImpulse(),
                 config.upwardImpulse(),
                 forward.z() * config.forwardImpulse());
