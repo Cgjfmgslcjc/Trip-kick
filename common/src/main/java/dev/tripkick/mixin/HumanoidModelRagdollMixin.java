@@ -1,6 +1,7 @@
 package dev.tripkick.mixin;
 
 import dev.tripkick.common.ClientRagdollStates;
+import dev.tripkick.common.RagdollCameraController;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -37,7 +38,9 @@ public abstract class HumanoidModelRagdollMixin {
         float wobble = (float) Math.sin(state.ageInTicks * 0.55f) * 0.07f;
         body.xRot = 1.42f + wobble;
         body.zRot = roll + (float) Math.cos(state.ageInTicks * 0.31f) * 0.05f;
-        head.xRot = -0.18f - wobble * 0.25f;
+        head.xRot = -0.18f - wobble * 0.25f
+                + (float) Math.toRadians(RagdollCameraController.pitchOffset()) * 0.35f;
+        head.yRot = (float) Math.toRadians(RagdollCameraController.yawOffset()) * 0.5f;
         rightArm.xRot = 0.55f + wobble;
         leftArm.xRot = 0.55f - wobble;
         rightArm.zRot = -0.72f;
