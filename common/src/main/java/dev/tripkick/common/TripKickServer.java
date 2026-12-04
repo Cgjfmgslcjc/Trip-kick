@@ -114,6 +114,10 @@ public final class TripKickServer {
         if (state.tick(nowNanos, CONFIG.recoveryNanos())) {
             broadcast(player, false, Vec3.ZERO);
             RAGDOLLS.remove(player.getUUID());
+        } else {
+            // Velocity samples drive remote joint pose springs; gameplay physics
+            // remains entirely server-authoritative.
+            broadcast(player, true, Vec3.ZERO);
         }
     }
 
@@ -127,9 +131,11 @@ public final class TripKickServer {
     }
 
     private static void broadcast(ServerPlayer target, boolean active, Vec3 impulse) {
+        var velocity = target.getDeltaMovement();
         var payload = new RagdollSyncPayload(
                 target.getId(), active, target.yBodyRot,
-                impulse.x(), impulse.y(), impulse.z());
+                impulse.x(), impulse.y(), impulse.z(),
+                velocity.x, velocity.y, velocity.z);
         NetworkManager.sendToPlayers(((ServerLevel) target.level()).players(), payload);
     }
 }
