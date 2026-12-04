@@ -1,57 +1,73 @@
 # TripKick
 
-Minecraft Java Edition **26.1.2** multiplayer mod: a held-key trip/kick mechanic with a synchronized ragdoll state.
+一个面向 Minecraft Java Edition 26.1.2 的多人模组：玩家按住按键伸腿绊倒他人，也可以从目标背后踢击，并同步布娃娃状态。
 
-## Gameplay specification
+A multiplayer Minecraft Java Edition 26.1.2 mod featuring held-key trips, rear kicks, and synchronized ragdoll state.
 
-- Hold **K** (default keybind) to extend a leg.
-- A player crossing the active trip lane from the front is tripped and enters ragdoll.
-- Ragdoll landing can cause damage.
-- Recovery requires one uninterrupted second without a blocking collision; every blocking collision resets the timer.
-- Ragdoll can coexist with elytra flight.
-- Hotbar switching and inventory access remain available while ragdolled.
-- Taking damage while the inventory is open closes it.
-- A kick from behind launches the target forward and triggers the same ragdoll state.
+## 功能设计 / Gameplay
 
-## Platform targets
+- 按住 **K**（默认，可在控制设置中修改）伸腿。
+- 目标从前方进入绊倒区域时，会被绊倒并进入布娃娃状态。
+- 玩家从目标背后踢击时，目标会沿自身朝向向前飞出，并进入相同的布娃娃状态。
+- 布娃娃至少发生一次碰撞后才允许恢复；之后连续 1 秒没有新的碰撞才恢复。每次新的碰撞都会重置计时。
+- 布娃娃状态可以与鞘翅飞行并存。
+- 布娃娃期间仍可切换快捷栏物品、打开背包；受伤时关闭背包。
+- 布娃娃落地伤害需要与原版摔落伤害正确衔接，避免重复结算。
 
-| Platform | Plan |
+## 平台目标 / Platform targets
+
+| 平台 / Platform | 计划 / Plan |
 | --- | --- |
-| Fabric 26.1.2 | Primary client + server mod |
-| NeoForge 26.1.2 | Primary client + server mod |
-| Forge | Investigate separate implementation; not promised yet |
-| Paper / compatible forks | Investigate server plugin plus required client mod; not promised yet |
+| Fabric 26.1.2 | 客户端与服务端模组 / Client and server mod |
+| NeoForge 26.1.2 | 客户端与服务端模组 / Client and server mod |
+| Forge | 单独评估；无法可靠适配时不强制支持 / Evaluate separately |
+| Paper / Purpur | 评估服务端插件 + 必需的客户端模组 / Evaluate plugin + required client mod |
 
-The Fabric and NeoForge builds share gameplay rules through Architectury. Paper cannot provide client-side articulated ragdoll visuals on its own, so any Paper support must use a companion client mod and an explicit network protocol.
+Fabric 和 NeoForge 共用 `common` 中的玩法逻辑。Paper 服务端插件本身无法实现客户端布娃娃动画，因此必须配合客户端模组与协议握手。
 
-## Architecture
+Fabric and NeoForge share gameplay logic in `common`. A Paper plugin alone cannot render client-side ragdoll animation, so Paper support would require a companion client mod and protocol handshake.
 
-- `common`: shared gameplay rules, state machine, configuration and protocol.
-- `fabric`: Fabric entrypoints and client integration.
-- `neoforge`: NeoForge entrypoints and client integration.
-- Server-side hit detection, state transitions, impulses, collision timing and damage remain authoritative.
+## 工程结构 / Architecture
 
-## Build requirements
+| 模块 / Module | 职责 / Responsibility |
+| --- | --- |
+| `common` | 共享玩法逻辑、状态机、配置与网络协议 / Shared rules, state machine, config and protocol |
+| `fabric` | Fabric 加载器入口 / Fabric entrypoint |
+| `neoforge` | NeoForge 加载器入口 / NeoForge entrypoint |
+
+服务器负责命中判定、状态转换、击飞冲量、碰撞计时与伤害规则；客户端只发送输入意图并负责姿态表现。
+
+The server owns hit validation, state transitions, impulses, collision timing and damage rules. Clients send input intent and render the pose.
+
+## 构建 / Build
+
+环境要求 / Requirements:
 
 - JDK 25
 - Minecraft 26.1.2
-- Architectury Loom / Architectury API toolchain pinned in Gradle files
+- Gradle Wrapper（仓库已包含）
 
-Build all configured loaders:
+构建所有已配置平台 / Build all configured platforms:
 
 ```bash
 ./gradlew build
 ```
 
-Run development clients:
+启动开发客户端 / Run development clients:
 
 ```bash
 ./gradlew :fabric:runClient
 ./gradlew :neoforge:runClient
 ```
 
-## Status
+## 当前进度 / Status
 
-The repository now contains the shared gameplay rules, Fabric/NeoForge entrypoints, a configurable K keybind, client-to-server held-input synchronization, server-side trip/rear-kick detection, cooldowns and ragdoll-state replication. The actual articulated ragdoll renderer, full damage integration, inventory-close-on-damage behavior and loader runtime tests are still under development.
+目前已加入共享玩法规则、Fabric/NeoForge 工程入口、K 键按住/松开输入同步、服务器端绊倒与背后踢击判定、攻击冷却，以及布娃娃状态广播。
 
-See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), and [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+仍在开发：真正的关节式布娃娃渲染、完整摔落伤害接入、受伤关闭背包行为，以及各加载器的实际启动和多人测试。
+
+Implemented so far: shared gameplay rules, Fabric/NeoForge entrypoints, K-key input synchronization, server-side trip/rear-kick detection, attack cooldowns and ragdoll-state replication.
+
+Still in development: articulated ragdoll rendering, complete fall-damage integration, close-inventory-on-damage behavior, and runtime/multiplayer validation.
+
+详见 / See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), and [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
