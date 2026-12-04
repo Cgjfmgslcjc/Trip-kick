@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[2,)"
+license="MIT"
+
+[[mods]]
+modId="tripkick"
+version="${version}"
+displayName="TripKick"
+authors="TripKick contributors"
+description='''
+A multiplayer trip and kick mod with synchronized ragdoll gameplay.
+'''
+
+[[dependencies.tripkick]]
+modId="neoforge"
+type="required"
+versionRange="[26.1.2.99,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tripkick]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2,26.2)"
+ordering="NONE"
+side="BOTH"
