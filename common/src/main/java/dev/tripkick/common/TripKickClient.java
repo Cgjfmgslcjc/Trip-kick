@@ -104,10 +104,10 @@ public final class TripKickClient {
             if (SELF_RAGDOLL_TEST.consumeClick()) {
                 if (NetworkManager.canServerReceive(RagdollTestPayload.TYPE) || paperServerBridge) {
                     NetworkManager.sendToServer(new RagdollTestPayload());
-                    minecraft.player.displayClientMessage(
+                    minecraft.gui.setOverlayMessage(
                             Component.literal("TripKick：已发送布娃娃测试请求"), true);
                 } else {
-                    minecraft.player.displayClientMessage(
+                    minecraft.gui.setOverlayMessage(
                             Component.literal("TripKick：当前服务器未启用布娃娃测试通道"), true);
                 }
             }
@@ -125,13 +125,13 @@ public final class TripKickClient {
                     inputHeartbeatTicks = 0;
                     warnedInputUnavailable = false;
                     if (extended && stateChanged) {
-                        minecraft.player.displayClientMessage(
+                        minecraft.gui.setOverlayMessage(
                                 Component.literal("TripKick：伸腿输入已发送"), true);
                     }
                 }
             } else if (extended && !warnedInputUnavailable) {
                 warnedInputUnavailable = true;
-                minecraft.player.displayClientMessage(
+                minecraft.gui.setOverlayMessage(
                         Component.literal("TripKick：服务器未确认输入通道，请确认服务端已安装模组"), true);
             }
         });
