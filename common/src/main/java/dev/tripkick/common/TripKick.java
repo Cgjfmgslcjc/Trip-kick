@@ -5,6 +5,7 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import dev.tripkick.common.network.LegInputPayload;
+import dev.tripkick.common.network.RagdollTestPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Shared entrypoint called by every supported loader. */
@@ -32,6 +33,18 @@ public final class TripKick {
                     }
                     context.queue(() ->
                             LegInputState.set(player.getUUID(), payload.extended()));
+                }
+        );
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                RagdollTestPayload.TYPE,
+                RagdollTestPayload.CODEC,
+                (payload, context) -> {
+                    if (!(context.getPlayer() instanceof ServerPlayer player)) {
+                        return;
+                    }
+                    context.queue(() -> TripKickServer.startSelfRagdollTest(player));
                 }
         );
 
