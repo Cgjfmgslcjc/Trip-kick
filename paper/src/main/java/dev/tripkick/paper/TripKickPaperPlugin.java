@@ -148,7 +148,7 @@ public final class TripKickPaperPlugin extends JavaPlugin implements Listener {
         long nowNanos = System.nanoTime();
         state.holdRecoveryUntil(nowNanos + 2_500_000_000L);
         Vec3 impulse = new Vec3(0, 0.28, 0);
-        player.setVelocity(player.getVelocity().add(0, impulse.y(), 0));
+        player.setVelocity(player.getVelocity().add(new Vector(0, impulse.y(), 0)));
         broadcast(player, true, impulse);
     }
 
