@@ -18,7 +18,7 @@ public abstract class CameraRagdollMixin {
     protected abstract void setPosition(Vec3 position);
 
     @Shadow
-    protected abstract void setRotation(float yRot, float xRot, float roll);
+    protected abstract void setRotation(float yRot, float xRot);
 
     @Shadow
     private boolean detached;
@@ -43,6 +43,6 @@ public abstract class CameraRagdollMixin {
         // The vanilla eye position is the player's head anchor and is
         // interpolated with the same partial tick as the rendered player.
         setPosition(player.getEyePosition(partialTicks));
-        setRotation(view.yaw(), view.pitch(), 0.0f);
+        setRotation(view.yaw(), view.pitch());
     }
 }
