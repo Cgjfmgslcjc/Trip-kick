@@ -118,13 +118,13 @@ public final class TripKickClient {
                     NetworkManager.canServerReceive(LegInputPayload.TYPE) || paperServerBridge;
 
             if (inputAvailable) {
-                if (lastSentState == null || lastSentState != extended
-                        || (extended && inputHeartbeatTicks >= 10)) {
+                boolean stateChanged = lastSentState == null || lastSentState != extended;
+                if (stateChanged || (extended && inputHeartbeatTicks >= 10)) {
                     NetworkManager.sendToServer(new LegInputPayload(extended));
                     lastSentState = extended;
                     inputHeartbeatTicks = 0;
                     warnedInputUnavailable = false;
-                    if (extended) {
+                    if (extended && stateChanged) {
                         minecraft.player.displayClientMessage(
                                 Component.literal("TripKick：伸腿输入已发送"), true);
                     }
