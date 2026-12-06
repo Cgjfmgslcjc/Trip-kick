@@ -20,6 +20,7 @@ public final class RagdollState {
     private boolean hasCollided;
     private double lastCollisionY;
     private long clearSinceNanos = -1;
+    private long recoveryBlockedUntilNanos;
     private double accumulatedFallDistance;
 
     public static final double COLLISION_FALL_THRESHOLD = 2.5;
@@ -61,7 +62,15 @@ public final class RagdollState {
         hasCollided = false;
         lastCollisionY = 0;
         clearSinceNanos = -1;
+        recoveryBlockedUntilNanos = 0;
         accumulatedFallDistance = 0;
+    }
+
+    /** Prevent automatic recovery until the supplied monotonic timestamp. */
+    public void holdRecoveryUntil(long untilNanos) {
+        if (active) {
+            recoveryBlockedUntilNanos = Math.max(recoveryBlockedUntilNanos, untilNanos);
+        }
     }
 
     public void deactivate() {
@@ -69,6 +78,7 @@ public final class RagdollState {
         previousCollision = false;
         hasCollided = false;
         clearSinceNanos = -1;
+        recoveryBlockedUntilNanos = 0;
         accumulatedFallDistance = 0;
     }
 
@@ -127,6 +137,12 @@ public final class RagdollState {
     /** Call once per server tick with a monotonic timestamp. */
     public boolean tick(long nowNanos, long recoveryNanos) {
         if (!active) {
+            return false;
+        }
+
+        if (nowNanos < recoveryBlockedUntilNanos) {
+            // Keep the recovery window fresh while a manual test is in progress.
+            clearSinceNanos = nowNanos;
             return false;
         }
 
