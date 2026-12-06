@@ -1,4 +1,5 @@
 {
   "key.categories.tripkick.main": "TripKick",
-  "key.tripkick.extend_leg": "Extend leg / Trip"
+  "key.tripkick.extend_leg": "Extend leg / Trip",
+  "key.tripkick.self_ragdoll_test": "Self ragdoll test"
 }
