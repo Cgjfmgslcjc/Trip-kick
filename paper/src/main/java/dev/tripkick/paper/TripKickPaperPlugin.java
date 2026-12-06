@@ -41,6 +41,7 @@ public final class TripKickPaperPlugin extends JavaPlugin implements Listener {
     private static final String RAGDOLL_SYNC = "tripkick:ragdoll_sync";
     private static final String CLOSE_INVENTORY = "tripkick:close_inventory";
     private static final String SERVER_HELLO = "tripkick:server_hello";
+    private static final String RAGDOLL_TEST = "tripkick:ragdoll_test";
 
     private static final TripKickConfig CONFIG = TripKickConfig.DEFAULT;
     private final TripKickEngine engine = new TripKickEngine(CONFIG);
@@ -53,6 +54,7 @@ public final class TripKickPaperPlugin extends JavaPlugin implements Listener {
     public void onEnable() {
         var messenger = getServer().getMessenger();
         messenger.registerIncomingPluginChannel(this, LEG_INPUT, this::onPluginMessage);
+        messenger.registerIncomingPluginChannel(this, RAGDOLL_TEST, this::onPluginMessage);
         messenger.registerOutgoingPluginChannel(this, RAGDOLL_SYNC);
         messenger.registerOutgoingPluginChannel(this, CLOSE_INVENTORY);
         messenger.registerOutgoingPluginChannel(this, SERVER_HELLO);
@@ -101,9 +103,14 @@ public final class TripKickPaperPlugin extends JavaPlugin implements Listener {
     }
 
     private void onPluginMessage(String channel, Player player, byte[] message) {
-        if (!LEG_INPUT.equals(channel) || message.length != 1) return;
-        extendedLeg.put(player.getUniqueId(), message[0] != 0);
-        paperClients.add(player.getUniqueId());
+        if (LEG_INPUT.equals(channel) && message.length == 1) {
+            extendedLeg.put(player.getUniqueId(), message[0] != 0);
+            paperClients.add(player.getUniqueId());
+            return;
+        }
+        if (RAGDOLL_TEST.equals(channel) && message.length == 0) {
+            startSelfRagdollTest(player);
+        }
     }
 
     private void tick() {
@@ -128,6 +135,21 @@ public final class TripKickPaperPlugin extends JavaPlugin implements Listener {
                 break;
             }
         }
+    }
+
+
+    private void startSelfRagdollTest(Player player) {
+        if (!player.isValid() || player.isDead()) return;
+        UUID id = player.getUniqueId();
+        RagdollState state = ragdolls.computeIfAbsent(id, ignored -> new RagdollState());
+        state.activate();
+        state.setBodyYaw(player.getLocation().getYaw());
+        state.setSuppressCollisionDamage(true);
+        long nowNanos = System.nanoTime();
+        state.holdRecoveryUntil(nowNanos + 2_500_000_000L);
+        Vec3 impulse = new Vec3(0, 0.28, 0);
+        player.setVelocity(player.getVelocity().add(0, impulse.y(), 0));
+        broadcast(player, true, impulse);
     }
 
     private void tickRagdoll(Player player) {
