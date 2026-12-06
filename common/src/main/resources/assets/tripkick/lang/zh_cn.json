@@ -1,4 +1,5 @@
 {
   "key.categories.tripkick.main": "TripKick",
-  "key.tripkick.extend_leg": "伸腿 / 绊倒"
+  "key.tripkick.extend_leg": "伸腿 / 绊倒",
+  "key.tripkick.self_ragdoll_test": "布娃娃状态测试（自己）"
 }
