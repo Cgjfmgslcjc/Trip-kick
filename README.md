@@ -7,6 +7,7 @@ A multiplayer Minecraft Java Edition 26.1.2 mod featuring held-key trips, rear k
 ## 功能设计 / Gameplay
 
 - 按住 **K**（默认，可在控制设置中修改）伸腿。
+- 按 **J**（默认，可在控制设置中修改）触发自己的布娃娃测试状态；该测试由服务器确认，不会造成碰撞伤害。
 - 目标从前方进入绊倒区域时，会被绊倒并进入布娃娃状态。
 - 玩家从目标背后踢击时，目标会沿自身朝向向前飞出，并进入相同的布娃娃状态。
 - 布娃娃状态下，空中或地面连续 1 秒没有新的碰撞事件即可恢复；每次新的碰撞都会重置计时，持续接触同一障碍只算一次碰撞。
@@ -80,7 +81,7 @@ The server owns hit validation, state transitions, impulses, collision timing an
 
 ## 当前进度 / Status
 
-目前已加入共享玩法规则、Fabric/NeoForge 加载入口、K 键输入同步、服务器端绊倒与背后踢击判定、攻击冷却、布娃娃状态广播、速度驱动的首版动态关节姿态、碰撞伤害规则与摄像机控制。当前新增 universal JAR 构建任务和 Paper 服务端适配器：Paper 插件实现相同的命中规则、击飞、碰撞伤害、状态同步和协议握手。Paper 碰撞采样基于 Bukkit/Paper 可用的地面状态、速度变化与位移变化，和原版服务端的底层碰撞钩子并不完全等价，仍需实际服务器测试。
+目前已加入共享玩法规则、Fabric/NeoForge 加载入口、K 键输入同步与状态诊断、J 键自我布娃娃测试入口、服务器端绊倒与背后踢击判定、攻击冷却、布娃娃状态广播、速度驱动的首版动态关节姿态、碰撞伤害规则与摄像机控制。当前新增 universal JAR 构建任务和 Paper 服务端适配器：Paper 插件实现相同的命中规则、击飞、碰撞伤害、状态同步和协议握手。Paper 碰撞采样基于 Bukkit/Paper 可用的地面状态、速度变化与位移变化，和原版服务端的底层碰撞钩子并不完全等价，仍需实际服务器测试。
 
 The build now produces a universal Fabric/NeoForge mod jar and a Paper server adapter. The Paper plugin implements the shared hit rules, knockback, collision damage, ragdoll synchronization and protocol handshake. Its collision sampling uses Paper-visible ground state, velocity and position deltas; it is not identical to the native server collision hooks and still needs runtime validation.
 
