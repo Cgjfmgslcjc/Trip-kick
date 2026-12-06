@@ -7,8 +7,10 @@ import dev.tripkick.common.network.LegInputPayload;
 import dev.tripkick.common.network.RagdollSyncPayload;
 import dev.tripkick.common.network.CloseInventoryPayload;
 import dev.tripkick.common.network.ServerHelloPayload;
+import dev.tripkick.common.network.RagdollTestPayload;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.Identifier;
 
@@ -24,13 +26,23 @@ public final class TripKickClient {
             CATEGORY
     );
 
+    private static final KeyMapping SELF_RAGDOLL_TEST = new KeyMapping(
+            "key.tripkick.self_ragdoll_test",
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_J,
+            CATEGORY
+    );
+
     private static Boolean lastSentState;
     private static boolean paperServerBridge;
+    private static boolean warnedInputUnavailable;
+    private static int inputHeartbeatTicks;
 
     private TripKickClient() {}
 
     public static void initialize() {
         KeyMappingRegistry.register(EXTEND_LEG);
+        KeyMappingRegistry.register(SELF_RAGDOLL_TEST);
 
         NetworkManager.registerReceiver(
                 NetworkManager.Side.S2C,
@@ -82,17 +94,45 @@ public final class TripKickClient {
             if (minecraft.player == null) {
                 lastSentState = null;
                 paperServerBridge = false;
+                warnedInputUnavailable = false;
+                inputHeartbeatTicks = 0;
                 RagdollCameraController.stop(null);
                 ClientRagdollStates.clear();
                 return;
             }
 
+            if (SELF_RAGDOLL_TEST.consumeClick()) {
+                if (NetworkManager.canServerReceive(RagdollTestPayload.TYPE)) {
+                    NetworkManager.sendToServer(new RagdollTestPayload());
+                    minecraft.player.displayClientMessage(
+                            Component.literal("TripKick：已发送布娃娃测试请求"), true);
+                } else {
+                    minecraft.player.displayClientMessage(
+                            Component.literal("TripKick：当前服务器未启用布娃娃测试通道"), true);
+                }
+            }
+
             boolean extended = EXTEND_LEG.isDown();
-            if (lastSentState == null || lastSentState != extended) {
-                if (NetworkManager.canServerReceive(LegInputPayload.TYPE) || paperServerBridge) {
+            inputHeartbeatTicks++;
+            boolean inputAvailable =
+                    NetworkManager.canServerReceive(LegInputPayload.TYPE) || paperServerBridge;
+
+            if (inputAvailable) {
+                if (lastSentState == null || lastSentState != extended
+                        || (extended && inputHeartbeatTicks >= 10)) {
                     NetworkManager.sendToServer(new LegInputPayload(extended));
                     lastSentState = extended;
+                    inputHeartbeatTicks = 0;
+                    warnedInputUnavailable = false;
+                    if (extended) {
+                        minecraft.player.displayClientMessage(
+                                Component.literal("TripKick：伸腿输入已发送"), true);
+                    }
                 }
+            } else if (extended && !warnedInputUnavailable) {
+                warnedInputUnavailable = true;
+                minecraft.player.displayClientMessage(
+                        Component.literal("TripKick：服务器未确认输入通道，请确认服务端已安装模组"), true);
             }
         });
     }
