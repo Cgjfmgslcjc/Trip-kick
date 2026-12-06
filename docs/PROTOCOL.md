@@ -8,10 +8,11 @@
 | --- | --- | --- |
 | `tripkick:server_hello` | Paper → 客户端 | VarInt 协议版本，当前为 1 |
 | `tripkick:leg_input` | 客户端 → 服务器 | 单字节布尔值：是否按住伸腿键 |
+| `tripkick:ragdoll_test` | 客户端 → 服务器 | 空 payload；请求对发送者本人触发短暂、无碰撞伤害的布娃娃测试 |
 | `tripkick:ragdoll_sync` | 服务器 → 客户端 | VarInt 实体 ID、布娃娃启停、float 身体朝向、6 个 double（冲量 XYZ、速度 XYZ） |
 | `tripkick:close_inventory` | 服务器 → 客户端 | 空 payload，关闭背包界面 |
 
-Fabric/NeoForge 服务器通过 Minecraft Custom Payload 处理这些消息。Paper 适配器通过同名 Namespaced Plugin Message Channel 处理；Paper 插件在玩家加入后发送 `server_hello`，客户端确认协议版本后才会在 Paper 环境中发送伸腿输入。
+Fabric/NeoForge 服务器通过 Minecraft Custom Payload 处理这些消息。Paper 适配器通过同名 Namespaced Plugin Message Channel 处理；Paper 插件在玩家加入后发送 `server_hello`，客户端确认协议版本后才会在 Paper 环境中发送伸腿输入和布娃娃测试请求。
 
 ## 权威边界
 
