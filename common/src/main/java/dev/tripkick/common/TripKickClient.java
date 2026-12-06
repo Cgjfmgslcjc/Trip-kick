@@ -102,7 +102,7 @@ public final class TripKickClient {
             }
 
             if (SELF_RAGDOLL_TEST.consumeClick()) {
-                if (NetworkManager.canServerReceive(RagdollTestPayload.TYPE)) {
+                if (NetworkManager.canServerReceive(RagdollTestPayload.TYPE) || paperServerBridge) {
                     NetworkManager.sendToServer(new RagdollTestPayload());
                     minecraft.player.displayClientMessage(
                             Component.literal("TripKick：已发送布娃娃测试请求"), true);
