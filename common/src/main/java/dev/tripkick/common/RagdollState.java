@@ -21,6 +21,7 @@ public final class RagdollState {
     private double lastCollisionY;
     private long clearSinceNanos = -1;
     private long recoveryBlockedUntilNanos;
+    private boolean suppressCollisionDamage;
     private double accumulatedFallDistance;
 
     public static final double COLLISION_FALL_THRESHOLD = 2.5;
@@ -63,7 +64,12 @@ public final class RagdollState {
         lastCollisionY = 0;
         clearSinceNanos = -1;
         recoveryBlockedUntilNanos = 0;
+        suppressCollisionDamage = false;
         accumulatedFallDistance = 0;
+    }
+
+    public void setSuppressCollisionDamage(boolean suppress) {
+        suppressCollisionDamage = suppress;
     }
 
     /** Prevent automatic recovery until the supplied monotonic timestamp. */
@@ -79,6 +85,7 @@ public final class RagdollState {
         hasCollided = false;
         clearSinceNanos = -1;
         recoveryBlockedUntilNanos = 0;
+        suppressCollisionDamage = false;
         accumulatedFallDistance = 0;
     }
 
@@ -116,7 +123,7 @@ public final class RagdollState {
         clearSinceNanos = nowNanos;
         double damageDistance = 0;
 
-        if (!suppressDamage) {
+        if (!suppressDamage && !suppressCollisionDamage) {
             if (!hasCollided) {
                 damageDistance = FIRST_IMPACT_DAMAGE_DISTANCE;
             } else {
