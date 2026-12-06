@@ -19,6 +19,7 @@ public final class TripKickServer {
     private static final TripKickConfig CONFIG = TripKickConfig.DEFAULT;
     private static final TripKickEngine ENGINE = new TripKickEngine(CONFIG);
     private static final Map<UUID, RagdollState> RAGDOLLS = new HashMap<>();
+    private static final long SELF_TEST_HOLD_NANOS = 2_500_000_000L;
     private static boolean initialized;
 
     private TripKickServer() {}
@@ -92,6 +93,27 @@ public final class TripKickServer {
             RAGDOLLS.remove(player.getUUID());
             ENGINE.forgetPlayer(player.getUUID());
         });
+    }
+
+    /** Activate a harmless, server-authoritative ragdoll test on the requesting player. */
+    public static void startSelfRagdollTest(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+
+        RagdollState state = RAGDOLLS.computeIfAbsent(player.getUUID(), ignored -> new RagdollState());
+        state.activate();
+        state.setBodyYaw(player.yBodyRot);
+        state.setSuppressCollisionDamage(true);
+        long nowNanos = System.nanoTime();
+        state.holdRecoveryUntil(nowNanos + SELF_TEST_HOLD_NANOS);
+
+        // A small vertical impulse makes the pose transition visible without
+        // turning this diagnostic key into an attack against another player.
+        Vec3 impulse = new Vec3(0, 0.28, 0);
+        player.setDeltaMovement(player.getDeltaMovement().add(impulse.x(), impulse.y(), impulse.z()));
+        player.hurtMarked = true;
+        broadcast(player, true, impulse);
     }
 
     private static void tickRagdoll(ServerPlayer player) {
