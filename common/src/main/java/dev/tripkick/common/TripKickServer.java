@@ -3,6 +3,8 @@ package dev.tripkick.common;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
+import dev.architectury.utils.Env;
+import dev.architectury.utils.EnvExecutor;
 import dev.tripkick.common.network.RagdollSyncPayload;
 import dev.tripkick.common.network.CloseInventoryPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,8 +29,15 @@ public final class TripKickServer {
         }
         initialized = true;
 
-        NetworkManager.registerS2CPayloadType(RagdollSyncPayload.TYPE, RagdollSyncPayload.CODEC);
-        NetworkManager.registerS2CPayloadType(CloseInventoryPayload.TYPE, CloseInventoryPayload.CODEC);
+        // S2C payload type registration is required on a dedicated server.
+        // On a physical client (including an integrated singleplayer server),
+        // TripKickClient.registerReceiver already registers these payload types.
+        // Registering them again here shares the same payload registry and crashes
+        // with "Packet type ... is already registered".
+        EnvExecutor.runInEnv(Env.SERVER, () -> () -> {
+            NetworkManager.registerS2CPayloadType(RagdollSyncPayload.TYPE, RagdollSyncPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(CloseInventoryPayload.TYPE, CloseInventoryPayload.CODEC);
+        });
 
         TickEvent.PLAYER_PRE.register(player -> {
             if (!(player instanceof ServerPlayer serverPlayer)) {
